@@ -4,6 +4,10 @@ import com.pluralsight.model.PricingConfig;
 import com.pluralsight.service.PricingService;
 import com.pluralsight.ui.console.ConsoleApp;
 import com.pluralsight.ui.console.ConsoleInput;
+import com.pluralsight.ui.console.DrinkMenu;
+import com.pluralsight.ui.console.IngredientMenu;
+import com.pluralsight.ui.console.PlatterMenu;
+import com.pluralsight.ui.console.SideMenu;
 
 import java.util.Scanner;
 
@@ -19,8 +23,21 @@ public class GirarPosApp {
 
             ConsoleInput input = new ConsoleInput(scanner);
 
+            IngredientMenu ingredientMenu = new IngredientMenu(
+                    input, pricing);
+
+            PlatterMenu platterMenu = new PlatterMenu(
+                    input, pricing, pricingService, ingredientMenu);
+
+            DrinkMenu drinkMenu = new DrinkMenu(
+                    input, pricing);
+
+            SideMenu sideMenu = new SideMenu(
+                    input, pricing);
+
             ConsoleApp app = new ConsoleApp(
-                    input, pricingService);
+                    input, pricingService, platterMenu,
+                    drinkMenu, sideMenu);
 
             app.run();
         }

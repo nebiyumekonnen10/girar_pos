@@ -1,6 +1,8 @@
 package com.pluralsight.ui.console;
 
+import com.pluralsight.model.MenuItem;
 import com.pluralsight.model.Order;
+import com.pluralsight.model.OrderLine;
 import com.pluralsight.service.PricingService;
 
 import java.util.NoSuchElementException;
@@ -9,12 +11,21 @@ public class ConsoleApp {
 
     private final ConsoleInput input;
     private final PricingService pricingService;
+    private final PlatterMenu platterMenu;
+    private final DrinkMenu drinkMenu;
+    private final SideMenu sideMenu;
 
     public ConsoleApp(ConsoleInput input,
-                      PricingService pricingService) {
+                      PricingService pricingService,
+                      PlatterMenu platterMenu,
+                      DrinkMenu drinkMenu,
+                      SideMenu sideMenu) {
 
         this.input = input;
         this.pricingService = pricingService;
+        this.platterMenu = platterMenu;
+        this.drinkMenu = drinkMenu;
+        this.sideMenu = sideMenu;
     }
 
     // Keep displaying the home screen until the user exits
@@ -81,18 +92,15 @@ public class ConsoleApp {
             switch (choice) {
 
                 case 1:
-                    System.out.println(
-                            "\nPlatter selection is coming soon.");
+                    platterMenu.show(order);
                     break;
 
                 case 2:
-                    System.out.println(
-                            "\nDrink selection is coming soon.");
+                    addItem(order, drinkMenu.buildDrink());
                     break;
 
                 case 3:
-                    System.out.println(
-                            "\nSide selection is coming soon.");
+                    addItem(order, sideMenu.buildSide());
                     break;
 
                 case 4:
@@ -134,6 +142,69 @@ public class ConsoleApp {
         System.out.println("5. Checkout");
         System.out.println("0. Cancel Order");
         System.out.println();
+    }
+
+    // Confirm the drink or side before adding it
+    private void addItem(Order order, MenuItem item) {
+
+        if (item == null) {
+            System.out.println("\nItem cancelled.");
+            return;
+        }
+
+        int quantity = input.readInt(
+                "\nEnter quantity (0 to cancel): ", 0, 99);
+
+        if (quantity == 0) {
+            System.out.println("\nItem cancelled.");
+            return;
+        }
+
+        OrderLine line = new OrderLine(item, quantity);
+
+        displayItemSummary(line);
+
+        if (confirmItem()) {
+
+            order.addItem(item, quantity);
+
+            System.out.println("\n" + item.getName()
+                    + " added to your order.");
+
+        } else {
+
+            System.out.println("\nItem cancelled.");
+        }
+    }
+
+    private void displayItemSummary(OrderLine line) {
+
+        System.out.println("\n--- REVIEW ITEM ---");
+
+        System.out.println(
+                line.getItem().getDescription());
+
+        OrderLine singleItem = new OrderLine(
+                line.getItem(), 1);
+
+        System.out.println("Unit Price: $"
+                + pricingService.calculateLineTotal(singleItem));
+
+        System.out.println("Quantity: "
+                + line.getQuantity());
+
+        System.out.println("Subtotal: $"
+                + pricingService.calculateLineTotal(line));
+    }
+
+    private boolean confirmItem() {
+
+        System.out.println("\nAdd this item to your order?");
+        System.out.println("1. Yes");
+        System.out.println("0. No");
+
+        return input.readInt(
+                "Select an option: ", 0, 1) == 1;
     }
 
     private void reviewOrder(Order order) {
