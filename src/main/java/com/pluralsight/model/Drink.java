@@ -1,5 +1,7 @@
 package com.pluralsight.model;
 
+import java.math.BigDecimal;
+
 public final class Drink extends MenuItem {
 
     private final DrinkFlavor flavor;
@@ -34,6 +36,17 @@ public final class Drink extends MenuItem {
 
     public Size getSize() {
         return size;
+    }
+
+    // Get the drink price based on its size
+    @Override
+    public BigDecimal calculatePrice(PricingConfig pricing) {
+
+        if (pricing == null) {
+            throw new IllegalArgumentException("Pricing is required");
+        }
+
+        return pricing.getDrinkPrice(size);
     }
 
     @Override

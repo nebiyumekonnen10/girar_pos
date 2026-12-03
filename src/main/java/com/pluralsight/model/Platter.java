@@ -85,6 +85,7 @@ public final class Platter extends MenuItem {
     }
 
     // Calculate the total price of the platter
+    @Override
     public BigDecimal calculatePrice(PricingConfig pricing) {
 
         if (pricing == null) {
