@@ -1,13 +1,20 @@
 package com.pluralsight.ui.console;
 
+import com.pluralsight.model.Order;
+import com.pluralsight.service.PricingService;
+
 import java.util.NoSuchElementException;
 
 public class ConsoleApp {
 
     private final ConsoleInput input;
+    private final PricingService pricingService;
 
-    public ConsoleApp(ConsoleInput input) {
+    public ConsoleApp(ConsoleInput input,
+                      PricingService pricingService) {
+
         this.input = input;
+        this.pricingService = pricingService;
     }
 
     // Keep displaying the home screen until the user exits
@@ -57,8 +64,109 @@ public class ConsoleApp {
         System.out.println();
     }
 
+    // Start with a new empty order
     private void startNewOrder() {
 
-        System.out.println("\nStarting a new order...");
+        Order order = new Order();
+
+        boolean ordering = true;
+
+        while (ordering) {
+
+            displayOrderScreen(order);
+
+            int choice = input.readInt(
+                    "Select an option: ", 0, 5);
+
+            switch (choice) {
+
+                case 1:
+                    System.out.println(
+                            "\nPlatter selection is coming soon.");
+                    break;
+
+                case 2:
+                    System.out.println(
+                            "\nDrink selection is coming soon.");
+                    break;
+
+                case 3:
+                    System.out.println(
+                            "\nSide selection is coming soon.");
+                    break;
+
+                case 4:
+                    reviewOrder(order);
+                    break;
+
+                case 5:
+                    checkout(order);
+                    break;
+
+                case 0:
+                    if (confirmCancellation()) {
+                        ordering = false;
+                        System.out.println("\nOrder cancelled.");
+                    }
+                    break;
+            }
+        }
+    }
+
+    private void displayOrderScreen(Order order) {
+
+        System.out.println();
+        System.out.println("================================");
+        System.out.println("           NEW ORDER");
+        System.out.println("================================");
+
+        System.out.println("Items: "
+                + order.getTotalQuantity());
+
+        System.out.println("Order Total: $"
+                + pricingService.calculateTotal(order));
+
+        System.out.println();
+        System.out.println("1. Add Platter");
+        System.out.println("2. Add Drink");
+        System.out.println("3. Add Side");
+        System.out.println("4. Review Order");
+        System.out.println("5. Checkout");
+        System.out.println("0. Cancel Order");
+        System.out.println();
+    }
+
+    private void reviewOrder(Order order) {
+
+        if (order.isEmpty()) {
+            System.out.println("\nYour order is empty.");
+            return;
+        }
+
+        System.out.println("\nOrder review is coming soon.");
+    }
+
+    private void checkout(Order order) {
+
+        if (order.isEmpty()) {
+            System.out.println(
+                    "\nYour order is empty. Add an item first.");
+            return;
+        }
+
+        System.out.println("\nCheckout is coming soon.");
+    }
+
+    // Confirm before cancelling the order
+    private boolean confirmCancellation() {
+
+        System.out.println("\nCancel this order?");
+        System.out.println("1. Yes");
+        System.out.println("0. No");
+
+        int choice = input.readInt(
+                "Select an option: ", 0, 1);
+
+        return choice == 1;
     }
 }
