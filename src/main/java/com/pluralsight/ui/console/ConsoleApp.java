@@ -4,8 +4,13 @@ package com.pluralsight.ui.console;
 import com.pluralsight.model.MenuItem;
 import com.pluralsight.model.Order;
 import com.pluralsight.model.OrderLine;
+
+import com.pluralsight.service.OrderService;
 import com.pluralsight.service.PricingService;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.util.NoSuchElementException;
 
 public class ConsoleApp {
@@ -16,13 +21,17 @@ public class ConsoleApp {
     private final DrinkMenu drinkMenu;
     private final SideMenu sideMenu;
     private final OrderReviewMenu orderReviewMenu;
+    private final OrderService orderService;
+    private final ReceiptHistoryMenu receiptHistoryMenu;
 
     public ConsoleApp(ConsoleInput input,
                       PricingService pricingService,
                       PlatterMenu platterMenu,
                       DrinkMenu drinkMenu,
                       SideMenu sideMenu,
-                      OrderReviewMenu orderReviewMenu) {
+                      OrderReviewMenu orderReviewMenu,
+                      OrderService orderService,
+                      ReceiptHistoryMenu receiptHistoryMenu) {
 
         this.input = input;
         this.pricingService = pricingService;
@@ -30,6 +39,8 @@ public class ConsoleApp {
         this.drinkMenu = drinkMenu;
         this.sideMenu = sideMenu;
         this.orderReviewMenu = orderReviewMenu;
+        this.orderService = orderService;
+        this.receiptHistoryMenu = receiptHistoryMenu;
     }
 
     // Keep displaying the home screen until the user exits
@@ -44,12 +55,16 @@ public class ConsoleApp {
                 displayHomeScreen();
 
                 int choice = input.readInt(
-                        "Select an option: ", 0, 1);
+                        "Select an option: ", 0, 2);
 
                 switch (choice) {
 
                     case 1:
                         startNewOrder();
+                        break;
+
+                    case 2:
+                        receiptHistoryMenu.show();
                         break;
 
                     case 0:
@@ -75,6 +90,7 @@ public class ConsoleApp {
         System.out.println("Welcome to Girar!");
         System.out.println();
         System.out.println("1. New Order");
+        System.out.println("2. Receipt History");
         System.out.println("0. Exit");
         System.out.println();
     }
@@ -119,7 +135,9 @@ public class ConsoleApp {
 
                 case 0:
                     if (confirmCancellation()) {
+
                         ordering = false;
+
                         System.out.println("\nOrder cancelled.");
                     }
                     break;
@@ -154,6 +172,7 @@ public class ConsoleApp {
     private void addItem(Order order, MenuItem item) {
 
         if (item == null) {
+
             System.out.println("\nItem cancelled.");
             return;
         }
@@ -162,6 +181,7 @@ public class ConsoleApp {
                 "\nEnter quantity (0 to cancel): ", 0, 99);
 
         if (quantity == 0) {
+
             System.out.println("\nItem cancelled.");
             return;
         }
@@ -243,16 +263,47 @@ public class ConsoleApp {
             return false;
         }
 
-        System.out.println("\nOrder confirmed!");
+        return saveOrder(order);
+    }
 
-        System.out.println("Total: $"
-                + pricingService.calculateTotal(order));
+    // Save the receipt before completing the order
+    private boolean saveOrder(Order order) {
 
-        // Receipt saving will be added later
-        System.out.println(
-                "Receipt not saved. Checkout preview only.");
+        try {
 
-        return true;
+            File receiptFile = orderService.checkout(order);
+
+            System.out.println("\nOrder confirmed!");
+
+            System.out.println("Total: $"
+                    + pricingService.calculateTotal(order));
+
+            System.out.println("Receipt saved: "
+                    + receiptFile.getName());
+
+            System.out.println("Location: "
+                    + receiptFile.getAbsolutePath());
+
+            return true;
+
+        } catch (FileAlreadyExistsException e) {
+
+            System.out.println(
+                    "\nA receipt with this timestamp already exists.");
+
+            System.out.println(
+                    "Please try checkout again in a moment.");
+
+        } catch (IOException e) {
+
+            System.out.println("\nCould not save the receipt.");
+
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        System.out.println("Your order has been preserved.");
+
+        return false;
     }
 
     // Confirm before cancelling the order

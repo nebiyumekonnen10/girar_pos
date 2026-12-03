@@ -57,3 +57,4 @@ logs/
 # Local configuration
 .env
 .env.local
+/receipts/
