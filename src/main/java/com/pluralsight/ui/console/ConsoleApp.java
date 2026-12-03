@@ -1,3 +1,4 @@
+
 package com.pluralsight.ui.console;
 
 import com.pluralsight.model.MenuItem;
@@ -14,18 +15,21 @@ public class ConsoleApp {
     private final PlatterMenu platterMenu;
     private final DrinkMenu drinkMenu;
     private final SideMenu sideMenu;
+    private final OrderReviewMenu orderReviewMenu;
 
     public ConsoleApp(ConsoleInput input,
                       PricingService pricingService,
                       PlatterMenu platterMenu,
                       DrinkMenu drinkMenu,
-                      SideMenu sideMenu) {
+                      SideMenu sideMenu,
+                      OrderReviewMenu orderReviewMenu) {
 
         this.input = input;
         this.pricingService = pricingService;
         this.platterMenu = platterMenu;
         this.drinkMenu = drinkMenu;
         this.sideMenu = sideMenu;
+        this.orderReviewMenu = orderReviewMenu;
     }
 
     // Keep displaying the home screen until the user exits
@@ -104,11 +108,13 @@ public class ConsoleApp {
                     break;
 
                 case 4:
-                    reviewOrder(order);
+                    orderReviewMenu.show(order);
                     break;
 
                 case 5:
-                    checkout(order);
+                    if (checkout(order)) {
+                        ordering = false;
+                    }
                     break;
 
                 case 0:
@@ -207,25 +213,46 @@ public class ConsoleApp {
                 "Select an option: ", 0, 1) == 1;
     }
 
-    private void reviewOrder(Order order) {
+    // Review and confirm the order
+    private boolean checkout(Order order) {
 
         if (order.isEmpty()) {
-            System.out.println("\nYour order is empty.");
-            return;
-        }
 
-        System.out.println("\nOrder review is coming soon.");
-    }
-
-    private void checkout(Order order) {
-
-        if (order.isEmpty()) {
             System.out.println(
                     "\nYour order is empty. Add an item first.");
-            return;
+
+            return false;
         }
 
-        System.out.println("\nCheckout is coming soon.");
+        System.out.println("\n--- CHECKOUT ---");
+
+        orderReviewMenu.displaySummary(order);
+
+        System.out.println("Confirm this order?");
+        System.out.println("1. Confirm Order");
+        System.out.println("0. Back to Order");
+
+        int choice = input.readInt(
+                "\nSelect an option: ", 0, 1);
+
+        if (choice == 0) {
+
+            System.out.println(
+                    "\nCheckout cancelled. Order preserved.");
+
+            return false;
+        }
+
+        System.out.println("\nOrder confirmed!");
+
+        System.out.println("Total: $"
+                + pricingService.calculateTotal(order));
+
+        // Receipt saving will be added later
+        System.out.println(
+                "Receipt not saved. Checkout preview only.");
+
+        return true;
     }
 
     // Confirm before cancelling the order
