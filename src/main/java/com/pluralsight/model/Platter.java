@@ -1,5 +1,6 @@
 package com.pluralsight.model;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -81,6 +82,50 @@ public final class Platter extends MenuItem {
 
     public Preparation getPreparation() {
         return preparation;
+    }
+
+    // Calculate the total price of the platter
+    public BigDecimal calculatePrice(PricingConfig pricing) {
+
+        if (pricing == null) {
+            throw new IllegalArgumentException("Pricing is required");
+        }
+
+        BigDecimal total = pricing.getBasePrice(size);
+
+        // Add the price of each selected topping
+        for (Topping topping : toppings) {
+            total = total.add(calculateToppingPrice(topping, pricing));
+        }
+
+        return total;
+    }
+
+    // Calculate the price of a topping and its extra portion
+    private BigDecimal calculateToppingPrice(Topping topping,
+                                             PricingConfig pricing) {
+
+        BigDecimal price = BigDecimal.ZERO;
+
+        if (topping.getCategory() == ToppingCategory.MEAT) {
+
+            price = pricing.getMeatPrice(size);
+
+            if (topping.isExtra()) {
+                price = price.add(pricing.getExtraMeatPrice(size));
+            }
+
+        } else if (topping.getCategory() == ToppingCategory.PREMIUM) {
+
+            price = pricing.getPremiumPrice(size);
+
+            if (topping.isExtra()) {
+                price = price.add(pricing.getExtraPremiumPrice(size));
+            }
+        }
+
+        // Regular toppings, condiments and included sides are free
+        return price;
     }
 
     @Override
