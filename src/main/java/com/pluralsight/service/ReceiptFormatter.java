@@ -1,3 +1,4 @@
+
 package com.pluralsight.service;
 
 import com.pluralsight.model.Order;
@@ -16,7 +17,6 @@ public class ReceiptFormatter {
         this.pricingService = pricingService;
     }
 
-    // Create a receipt from the completed order
     public Receipt createReceipt(Order order,
                                  LocalDateTime placedAt) {
 
@@ -41,7 +41,7 @@ public class ReceiptFormatter {
                 .append(placedAt.format(formatter))
                 .append("\n\n");
 
-        // Add each order item to the receipt
+        // Add each item and its price
         for (OrderLine line : order.getLines()) {
 
             OrderLine singleItem =
@@ -75,6 +75,9 @@ public class ReceiptFormatter {
 
         content.append("================================\n");
         content.append("Thank you for visiting Girar!\n");
+        content.append("9911 Aurora Ave N\n");
+        content.append("Seattle, WA 98103\n");
+        content.append("(206) 702-0655\n");
         content.append("www.girars.com\n");
 
         return new Receipt(
