@@ -21,17 +21,6 @@
     -fx-faint-focus-color: transparent;
     -fx-background-color: -girar-bg;
 }
-.dark {
-    -girar-bg: #1E2420;
-    -girar-panel: #282E29;
-    -girar-soft: #343C35;
-    -girar-text: #F4EFE6;
-    -girar-muted: #BDC5BB;
-    -girar-border: #49554B;
-    -girar-green: #2C5F34;
-    -girar-gold: #E3B988;
-    -girar-danger: #F0A79C;
-}
 .label, .check-box { -fx-text-fill: -girar-text; }
 .heading { -fx-font-size: 20px; -fx-font-weight: bold; }
 .caption { -fx-text-fill: -girar-muted; -fx-font-size: 12px; }
@@ -42,7 +31,7 @@
 .header .button:hover { -fx-background-color: #2C5F34; }
 .header .nav-active, .header .nav-active:hover { -fx-background-color: #FFFCF7; -fx-text-fill: #1B3F28; }
 .panel, .ingredient-group { -fx-background-color: -girar-panel; -fx-border-color: -girar-border; -fx-background-radius: 3; -fx-border-radius: 3; }
-.ingredient-group { -fx-padding: 12px; }
+.ingredient-group { -fx-padding: 8px; }
 .ingredient-group .heading { -fx-font-size: 15px; }
 .menu-panel, .scroll-pane, .scroll-pane > .viewport { -fx-background-color: -girar-bg; }
 .scroll-pane { -fx-padding: 0; }
@@ -61,11 +50,11 @@
 .button:focused, .toggle-button:focused { -fx-border-color: -girar-gold; }
 .button:disabled { -fx-opacity: 0.45; -fx-cursor: default; }
 .category-bar { -fx-border-color: -girar-border; -fx-background-color: -girar-panel; }
-.category-tab { -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 14px 10px; -fx-border-width: 0 1 3 0; -fx-border-radius: 0; -fx-background-radius: 0; }
+.category-tab { -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 10px 7px; -fx-border-width: 0 1 3 0; -fx-border-radius: 0; -fx-background-radius: 0; }
 .category-tab:selected, .category-tab:selected:hover { -fx-background-color: -girar-green; -fx-text-fill: #FFFCF7; -fx-border-color: #C58A4A; -fx-border-width: 0 0 3 0; }
-.menu-tile { -fx-background-color: -girar-panel; -fx-padding: 13px; -fx-alignment: center-left; -fx-border-width: 1 1 3 1; -fx-border-color: -girar-border -girar-border -girar-green -girar-border; }
+.menu-tile { -fx-background-color: -girar-panel; -fx-padding: 9px 8px; -fx-alignment: center-left; -fx-border-width: 1 1 3 1; -fx-border-color: -girar-border -girar-border -girar-green -girar-border; }
 .menu-tile:hover { -fx-background-color: -girar-soft; -fx-border-color: -girar-green; }
-.tile-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+.tile-title { -fx-font-size: 14px; -fx-font-weight: bold; }
 .primary { -fx-background-color: -girar-green; -fx-text-fill: #FFFCF7; -fx-font-weight: bold; -fx-padding: 13px 16px; }
 .primary:hover { -fx-background-color: #1B3F28; }
 .danger { -fx-text-fill: -girar-danger; }
@@ -92,10 +81,7 @@
 .dialog-pane > .header-panel .label { -fx-font-size: 17px; -fx-font-weight: bold; }
 
 /* Compact register controls */
-.category-tab { -fx-padding: 10px 7px; -fx-font-size: 13px; }
 .section-title { -fx-font-weight: bold; -fx-font-size: 12px; }
-.menu-tile { -fx-padding: 9px 8px; -fx-border-width: 1 1 3 1; }
-.tile-title { -fx-font-size: 14px; }
 .tile-signature { -fx-border-color: -girar-border -girar-border #743029 -girar-border; }
 .tile-drink { -fx-border-color: -girar-border -girar-border #5D7889 -girar-border; }
 .tile-side { -fx-border-color: -girar-border -girar-border #C58A4A -girar-border; }
@@ -105,6 +91,5 @@
 .inline-qty { -fx-min-width: 20px; -fx-alignment: center; -fx-font-weight: bold; }
 .selection-button { -fx-padding: 8px 10px; }
 .selection-button:selected { -fx-background-color: -girar-green; -fx-text-fill: #FFFCF7; }
-.ingredient-group { -fx-padding: 8px; }
 .ingredient-row { -fx-alignment: center-left; }
 .ingredient-row .check-box { -fx-font-size: 12px; }

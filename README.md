@@ -25,10 +25,10 @@ Java 17, Maven, JavaFX 17, JUnit 5, IntelliJ IDEA, Git and GitHub.
 2. Set the project SDK to Java 17 and load the Maven project using `pom.xml`.
 3. Run either entry point using the green Run button:
 
-| Application | Entry point |
-| --- | --- |
-| Console | `com.pluralsight.GirarPosApp` |
-| Desktop | `com.pluralsight.GirarDesktopLauncher` |
+| Application | Entry point                            |
+| ----------- | -------------------------------------- |
+| Console     | `com.pluralsight.GirarPosApp`          |
+| Desktop     | `com.pluralsight.GirarDesktopLauncher` |
 
 The desktop application can also be launched from the Maven panel under Plugins → javafx → javafx:run. This is the supported JavaFX runtime configuration. Running the launcher directly in IntelliJ may display a JavaFX classpath warning.
 
@@ -36,14 +36,14 @@ Run from the project root so both interfaces use the same `receipts/` folder.
 
 ### Desktop shortcuts
 
-| Key | Action |
-| --- | --- |
-| F1 | All items |
-| F2 | Signatures |
-| F3 | Platters |
-| F4 | Drinks |
-| F5 | Sides |
-| F9 | Checkout |
+| Key | Action     |
+| --- | ---------- |
+| F1  | All items  |
+| F2  | Signatures |
+| F3  | Platters   |
+| F4  | Drinks     |
+| F5  | Sides      |
+| F9  | Checkout   |
 
 ## Project structure
 
@@ -80,15 +80,15 @@ Run Maven → Lifecycle → test in IntelliJ, or run `mvn test` from the project
 
 Latest recorded test result: **63 passed, 0 failures, 0 errors, 0 skipped** (December 4, 2026).
 
-| Area | Tests |
-| --- | ---: |
-| Model validation | 22 |
-| Pricing | 12 |
-| Signature recipes | 6 |
-| Order management | 10 |
-| Receipt formatting and storage | 10 |
-| Checkout | 3 |
-| **Total** | **63** |
+| Area                           | Tests  |
+| ------------------------------ | -----: |
+| Model validation               | 22     |
+| Pricing                        | 12     |
+| Signature recipes              | 6      |
+| Order management               | 10     |
+| Receipt formatting and storage | 10     |
+| Checkout                       | 3      |
+| **Total**                      | **63** |
 
 File tests use JUnit temporary directories instead of the actual receipt folder. The tests cover selected business rules and file operations; desktop interactions require manual testing. Physical printer output has not been verified.
 

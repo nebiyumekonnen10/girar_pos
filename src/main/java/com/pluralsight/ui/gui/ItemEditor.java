@@ -172,7 +172,7 @@ public class ItemEditor {
     private <T> ChoiceBox<T> choices(T[] values, T initial, Function<T, String> display) {
         ChoiceBox<T> box = new ChoiceBox<>();
         box.getItems().addAll(values);
-        box.setConverter(new StringConverter<T>() {
+        box.setConverter(new StringConverter<>() {
             @Override
             public String toString(T value) {
                 return value == null ? "" : display.apply(value);
