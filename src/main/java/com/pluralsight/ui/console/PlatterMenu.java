@@ -1,3 +1,4 @@
+
 package com.pluralsight.ui.console;
 
 import com.pluralsight.model.*;
@@ -11,16 +12,19 @@ public class PlatterMenu {
     private final PricingConfig pricing;
     private final PricingService pricingService;
     private final IngredientMenu ingredientMenu;
+    private final SignatureCustomizationMenu customizationMenu;
 
     public PlatterMenu(ConsoleInput input,
                        PricingConfig pricing,
                        PricingService pricingService,
-                       IngredientMenu ingredientMenu) {
+                       IngredientMenu ingredientMenu,
+                       SignatureCustomizationMenu customizationMenu) {
 
         this.input = input;
         this.pricing = pricing;
         this.pricingService = pricingService;
         this.ingredientMenu = ingredientMenu;
+        this.customizationMenu = customizationMenu;
     }
 
     // Build a platter and add it after confirmation
@@ -29,6 +33,7 @@ public class PlatterMenu {
         Platter platter = buildPlatter();
 
         if (platter == null) {
+
             System.out.println("\nPlatter cancelled.");
             return;
         }
@@ -37,6 +42,7 @@ public class PlatterMenu {
                 "\nEnter quantity (0 to cancel): ", 0, 99);
 
         if (quantity == 0) {
+
             System.out.println("\nPlatter cancelled.");
             return;
         }
@@ -58,14 +64,22 @@ public class PlatterMenu {
         }
     }
 
-    // Build the platter from the customer's selections
+    // Select a custom or signature platter
     public Platter buildPlatter() {
 
-        PlatterType type = selectPlatterType();
+        PlatterType[] types = PlatterType.values();
 
-        if (type == null) {
+        int choice = selectPlatterChoice(types);
+
+        if (choice == 0) {
             return null;
         }
+
+        if (choice == types.length + 1) {
+            return selectSignaturePlatter();
+        }
+
+        PlatterType type = types[choice - 1];
 
         Size size = selectSize();
 
@@ -90,10 +104,7 @@ public class PlatterMenu {
                 type, size, toppings, preparation);
     }
 
-    // Display the available platter types
-    private PlatterType selectPlatterType() {
-
-        PlatterType[] types = PlatterType.values();
+    private int selectPlatterChoice(PlatterType[] types) {
 
         System.out.println("\n--- SELECT PLATTER ---");
 
@@ -103,19 +114,48 @@ public class PlatterMenu {
                     + types[i].getDisplayName());
         }
 
+        int signatureOption = types.length + 1;
+
+        System.out.println(
+                signatureOption + ". Signature Platters");
+
+        System.out.println("0. Cancel Platter");
+
+        return input.readInt(
+                "Select a platter: ", 0, signatureOption);
+    }
+
+    // Load the recipe and allow customization
+    private Platter selectSignaturePlatter() {
+
+        SignatureRecipe[] recipes = SignatureRecipe.values();
+
+        System.out.println("\n--- SIGNATURE PLATTERS ---");
+
+        for (int i = 0; i < recipes.length; i++) {
+
+            Platter platter = recipes[i].createPlatter();
+
+            System.out.println((i + 1) + ". "
+                    + recipes[i].getDisplayName()
+                    + " - $" + platter.calculatePrice(pricing));
+        }
+
         System.out.println("0. Cancel Platter");
 
         int choice = input.readInt(
-                "Select a platter: ", 0, types.length);
+                "Select a signature platter: ",
+                0, recipes.length);
 
         if (choice == 0) {
             return null;
         }
 
-        return types[choice - 1];
+        Platter platter = recipes[choice - 1].createPlatter();
+
+        return customizationMenu.show(platter);
     }
 
-    // Display the sizes and their base prices
     private Size selectSize() {
 
         Size[] sizes = Size.values();
@@ -141,7 +181,6 @@ public class PlatterMenu {
         return sizes[choice - 1];
     }
 
-    // Choose the preparation style
     private Preparation selectPreparation() {
 
         Preparation[] options = Preparation.values();
@@ -166,7 +205,6 @@ public class PlatterMenu {
         return options[choice - 1];
     }
 
-    // Display the completed platter before adding it
     private void displaySummary(OrderLine line) {
 
         System.out.println("\n--- REVIEW PLATTER ---");
@@ -186,7 +224,9 @@ public class PlatterMenu {
 
     private boolean confirmPlatter() {
 
-        System.out.println("\nAdd this platter to your order?");
+        System.out.println(
+                "\nAdd this platter to your order?");
+
         System.out.println("1. Yes");
         System.out.println("0. No");
 

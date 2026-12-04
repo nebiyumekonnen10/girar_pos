@@ -1,3 +1,4 @@
+
 package com.pluralsight.ui.console;
 
 import java.util.Scanner;
@@ -24,6 +25,7 @@ public class ConsoleInput {
                 int number = Integer.parseInt(input);
 
                 if (number >= min && number <= max) {
+
                     return number;
                 }
 
@@ -37,5 +39,13 @@ public class ConsoleInput {
                         "Please enter a valid number.");
             }
         }
+    }
+
+    // Read a line of text
+    public String readText(String prompt) {
+
+        System.out.print(prompt);
+
+        return scanner.nextLine().trim();
     }
 }
