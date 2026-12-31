@@ -38,7 +38,31 @@ public record OnlineOrder(
                 .sum();
     }
 
+    // Pickup orders do not have a delivery address.
+    public boolean isPickup() {
+        return blank(address)
+                && blank(city)
+                && blank(state)
+                && blank(zip);
+    }
+
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value.trim();
+    }
+
     public String formattedAddress() {
-        return address + ", " + city + ", " + state + " " + zip;
+
+        if (isPickup()) {
+            return "Store Pickup";
+        }
+
+        return safe(address) + ", "
+                + safe(city) + ", "
+                + safe(state) + " "
+                + safe(zip);
     }
 }

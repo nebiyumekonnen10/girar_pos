@@ -544,30 +544,40 @@ public class OnlineOrdersView extends BorderPane {
         customer.setMinWidth(0);
 
         Label addressHeading =
-                createSectionHeading("Delivery Address");
+                createSectionHeading("Fulfillment");
 
-        Label street = new Label(
-                order.address()
-        );
+        VBox address = new VBox(5, addressHeading);
 
-        street.setWrapText(true);
+        if (order.isPickup()) {
 
-        Label city = new Label(
-                order.city()
-                        + ", "
-                        + order.state()
-                        + " "
-                        + order.zip()
-        );
+            Label pickup = new Label("Store Pickup");
+            pickup.getStyleClass().add("line-name");
 
-        city.setWrapText(true);
+            Label instructions = createCaption(
+                    "Customer will collect this order in store."
+            );
 
-        VBox address = new VBox(
-                5,
-                addressHeading,
-                street,
-                city
-        );
+            address.getChildren().addAll(
+                    pickup,
+                    instructions
+            );
+
+        } else {
+
+            Label delivery = new Label("Delivery Address");
+            delivery.getStyleClass().add("line-name");
+
+            Label destination = new Label(
+                    order.formattedAddress()
+            );
+
+            destination.setWrapText(true);
+
+            address.getChildren().addAll(
+                    delivery,
+                    destination
+            );
+        }
 
         address.setMinWidth(0);
 
@@ -663,42 +673,44 @@ public class OnlineOrdersView extends BorderPane {
 
         int row = 2;
 
-        for (OnlineOrderItem item : order.items()) {
+        // Restaurant lines contain customization details.
+        // Grocery lines retain their original product names.
+        List<OnlineOrderItem> restaurantItems = order.items()
+                .stream()
+                .filter(OnlineOrderItem::hasCustomization)
+                .toList();
 
-            Label name = new Label(
-                    item.productName()
-            );
+        List<OnlineOrderItem> groceryItems = order.items()
+                .stream()
+                .filter(item -> !item.hasCustomization())
+                .toList();
 
-            name.setWrapText(true);
-            name.setMaxWidth(Double.MAX_VALUE);
-
-            products.add(name, 0, row);
-
-            products.add(
-                    createRightAlignedLabel(
-                            Integer.toString(item.quantity()),
-                            false
-                    ),
-                    1, row
-            );
+        if (!restaurantItems.isEmpty()) {
 
             products.add(
-                    createRightAlignedLabel(
-                            currency.format(item.unitPrice()),
-                            false
-                    ),
-                    2, row
+                    createSectionHeading("Restaurant Items"),
+                    0, row++, 4, 1
             );
+
+            for (OnlineOrderItem item : restaurantItems) {
+                addProductRow(products, item, row++);
+            }
+        }
+
+        if (!groceryItems.isEmpty()) {
+
+            if (!restaurantItems.isEmpty()) {
+                products.add(new Separator(), 0, row++, 4, 1);
+            }
 
             products.add(
-                    createRightAlignedLabel(
-                            currency.format(item.lineTotal()),
-                            false
-                    ),
-                    3, row
+                    createSectionHeading("Grocery Items"),
+                    0, row++, 4, 1
             );
 
-            row++;
+            for (OnlineOrderItem item : groceryItems) {
+                addProductRow(products, item, row++);
+            }
         }
 
         if (order.items().isEmpty()) {
@@ -719,6 +731,80 @@ public class OnlineOrdersView extends BorderPane {
         );
     }
 
+    private void addProductRow(
+            GridPane products,
+            OnlineOrderItem item,
+            int row) {
+
+        Label name = new Label(item.displayName());
+
+        name.getStyleClass().add("line-name");
+        name.setWrapText(true);
+        name.setMaxWidth(Double.MAX_VALUE);
+
+        VBox description = new VBox(4, name);
+
+        description.setMinWidth(0);
+        description.setMaxWidth(Double.MAX_VALUE);
+
+        for (String detail : item.preparationDetails()) {
+
+            boolean preparation = detail.equalsIgnoreCase("Mild")
+                    || detail.equalsIgnoreCase("Regular")
+                    || detail.equalsIgnoreCase("Extra Spicy");
+
+            Label label = createCaption(
+                    preparation
+                            ? "Preparation: " + detail
+                            : detail
+            );
+
+            label.setMaxWidth(Double.MAX_VALUE);
+
+            if (detail.startsWith("Extra ") && !preparation) {
+                label.setStyle(
+                        "-fx-font-weight: bold;"
+                                + "-fx-text-fill: #80521B;"
+                );
+            }
+
+            description.getChildren().add(label);
+        }
+
+        products.add(description, 0, row);
+
+        Label quantity = createRightAlignedLabel(
+                Integer.toString(item.quantity()),
+                false
+        );
+
+        Label price = createRightAlignedLabel(
+                currency.format(item.unitPrice()),
+                false
+        );
+
+        Label total = createRightAlignedLabel(
+                currency.format(item.lineTotal()),
+                false
+        );
+
+        javafx.scene.layout.GridPane.setValignment(
+                quantity, javafx.geometry.VPos.TOP
+        );
+
+        javafx.scene.layout.GridPane.setValignment(
+                price, javafx.geometry.VPos.TOP
+        );
+
+        javafx.scene.layout.GridPane.setValignment(
+                total, javafx.geometry.VPos.TOP
+        );
+
+        products.add(quantity, 1, row);
+        products.add(price, 2, row);
+        products.add(total, 3, row);
+    }
+
     private VBox createTotalsSection(
             OnlineOrder order) {
 
@@ -729,7 +815,7 @@ public class OnlineOrdersView extends BorderPane {
         );
 
         HBox shipping = createAmountRow(
-                "Shipping",
+                order.isPickup() ? "Pickup Fee" : "Shipping",
                 currency.format(order.shippingAmount()),
                 false
         );
