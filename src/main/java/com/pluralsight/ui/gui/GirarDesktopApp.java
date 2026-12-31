@@ -32,6 +32,7 @@ public class GirarDesktopApp extends Application {
 
     private OrderView orderView;
     private ReceiptHistoryView historyView;
+    private OnlineOrdersView onlineOrdersView;
 
     public static void main(String[] args) {
 
@@ -64,14 +65,20 @@ public class GirarDesktopApp extends Application {
                 orderService,
                 historyView::showCompletedReceipt);
 
+        onlineOrdersView = new OnlineOrdersView();
+
         root.setTop(createHeader());
         root.setCenter(orderView);
 
         Scene scene = new Scene(root, 1280, 800);
 
-        scene.getStylesheets().add(
-                getClass().getResource("/girar_gui.css")
-                        .toExternalForm());
+        URL stylesheet = getClass().getResource("/girar_gui.css");
+
+        if (stylesheet == null) {
+            throw new IllegalStateException("Girar stylesheet not found");
+        }
+
+        scene.getStylesheets().add(stylesheet.toExternalForm());
 
         stage.setTitle("Girar POS");
         stage.setMinWidth(980);
@@ -158,6 +165,7 @@ public class GirarDesktopApp extends Application {
 
         Button order = new Button("Order");
         Button history = new Button("Receipt History");
+        Button onlineOrders = new Button("Online Orders");
 
         order.getStyleClass().add("nav-active");
 
@@ -165,12 +173,12 @@ public class GirarDesktopApp extends Application {
 
             root.setCenter(orderView);
 
-            history.getStyleClass().remove("nav-active");
-
-            if (!order.getStyleClass().contains("nav-active")) {
-
-                order.getStyleClass().add("nav-active");
-            }
+            setActiveNavigation(
+                    order,
+                    order,
+                    history,
+                    onlineOrders
+            );
         });
 
         history.setOnAction(event -> {
@@ -179,12 +187,24 @@ public class GirarDesktopApp extends Application {
 
             historyView.refresh();
 
-            order.getStyleClass().remove("nav-active");
+            setActiveNavigation(
+                    history,
+                    order,
+                    history,
+                    onlineOrders
+            );
+        });
 
-            if (!history.getStyleClass().contains("nav-active")) {
+        onlineOrders.setOnAction(event -> {
 
-                history.getStyleClass().add("nav-active");
-            }
+            root.setCenter(onlineOrdersView);
+
+            setActiveNavigation(
+                    onlineOrders,
+                    order,
+                    history,
+                    onlineOrders
+            );
         });
 
         HBox header = new HBox(14);
@@ -206,7 +226,7 @@ public class GirarDesktopApp extends Application {
         }
 
         header.getChildren().addAll(
-                identity, space, order, history);
+                identity, space, order, history, onlineOrders);
 
         header.getStyleClass().add("header");
 
@@ -214,5 +234,17 @@ public class GirarDesktopApp extends Application {
         header.setPadding(new Insets(8, 18, 8, 18));
 
         return header;
+    }
+
+    private void setActiveNavigation(
+            Button activeButton,
+            Button... navigationButtons) {
+
+        for (Button button : navigationButtons) {
+
+            button.getStyleClass().remove("nav-active");
+        }
+
+        activeButton.getStyleClass().add("nav-active");
     }
 }

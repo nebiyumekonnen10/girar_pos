@@ -57,7 +57,7 @@ public class ReceiptHistoryView extends BorderPane {
     private SplitPane createReceiptPanels() {
         receipts.setMinWidth(235);
         receipts.setPlaceholder(UiSupport.caption("No receipts found."));
-        receipts.setCellFactory(list -> new ListCell<File>() {
+        receipts.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(File file, boolean empty) {
                 super.updateItem(file, empty);
@@ -268,7 +268,7 @@ public class ReceiptHistoryView extends BorderPane {
         if (parts.length > 2) {
             StringBuilder ingredients = new StringBuilder();
             for (int i = 2; i < parts.length; i++) {
-                if (ingredients.length() > 0) ingredients.append(", ");
+                if (!ingredients.isEmpty()) ingredients.append(", ");
                 ingredients.append(parts[i]);
             }
             Label details = receiptLabel(ingredients.toString(), 12, false);

@@ -3,6 +3,7 @@ package com.pluralsight.model;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Properties;
 
 public final class PricingConfig {
@@ -81,7 +82,7 @@ public final class PricingConfig {
         BigDecimal price;
 
         try {
-            price = new BigDecimal(value.trim()).setScale(2);
+            price = new BigDecimal(value.trim()).setScale(2, RoundingMode.UNNECESSARY);
         } catch (NumberFormatException | ArithmeticException e) {
             throw new IllegalStateException(
                     "Invalid price: " + key, e);

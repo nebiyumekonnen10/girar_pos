@@ -1,4 +1,3 @@
-
 package com.pluralsight.ui.console;
 
 import com.pluralsight.model.MenuItem;
@@ -152,6 +151,8 @@ public class ConsoleApp {
         System.out.println("           NEW ORDER");
         System.out.println("================================");
 
+        displayCurrentItems(order);
+
         System.out.println("Items: "
                 + order.getTotalQuantity());
 
@@ -166,6 +167,23 @@ public class ConsoleApp {
         System.out.println("5. Checkout");
         System.out.println("0. Cancel Order");
         System.out.println();
+    }
+
+    // Show order lines in the order they were added
+    private void displayCurrentItems(Order order) {
+
+        if (order.isEmpty()) {
+            System.out.println("No items added yet.");
+        } else {
+            for (OrderLine line : order.getLines()) {
+
+                System.out.println(line.getQuantity() + " x "
+                        + line.getItem().getDescription()
+                        + " - $" + pricingService.calculateLineTotal(line));
+            }
+        }
+
+        System.out.println("--------------------------------");
     }
 
     // Confirm the drink or side before adding it
@@ -233,7 +251,7 @@ public class ConsoleApp {
                 "Select an option: ", 0, 1) == 1;
     }
 
-    // Review and confirm the order
+    // Return true when the order is completed or cancelled
     private boolean checkout(Order order) {
 
         if (order.isEmpty()) {
@@ -244,26 +262,32 @@ public class ConsoleApp {
             return false;
         }
 
-        System.out.println("\n--- CHECKOUT ---");
+        while (true) {
 
-        orderReviewMenu.displaySummary(order);
+            System.out.println("\n--- CHECKOUT ---");
 
-        System.out.println("Confirm this order?");
-        System.out.println("1. Confirm Order");
-        System.out.println("0. Back to Order");
+            orderReviewMenu.displaySummary(order);
 
-        int choice = input.readInt(
-                "\nSelect an option: ", 0, 1);
+            System.out.println("1. Confirm Order");
+            System.out.println("2. Cancel Order");
+            System.out.println("0. Back to Order");
 
-        if (choice == 0) {
+            int choice = input.readInt(
+                    "\nSelect an option: ", 0, 2);
 
-            System.out.println(
-                    "\nCheckout cancelled. Order preserved.");
+            if (choice == 1) {
+                return saveOrder(order);
+            }
 
-            return false;
+            if (choice == 0) {
+                return false;
+            }
+
+            if (confirmCancellation()) {
+                System.out.println("\nOrder cancelled.");
+                return true;
+            }
         }
-
-        return saveOrder(order);
     }
 
     // Save the receipt before completing the order

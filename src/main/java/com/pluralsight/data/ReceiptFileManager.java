@@ -64,12 +64,9 @@ public class ReceiptFileManager {
 
     private void createReceiptFolder() throws IOException {
 
-        if (!receiptFolder.exists()) {
-
-            receiptFolder.mkdirs();
-        }
-
-        if (!receiptFolder.isDirectory()) {
+        if (!receiptFolder.isDirectory()
+                && !receiptFolder.mkdirs()
+                && !receiptFolder.isDirectory()) {
 
             throw new IOException(
                     "Could not create receipts folder.");
