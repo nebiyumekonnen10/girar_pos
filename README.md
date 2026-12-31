@@ -78,7 +78,7 @@ The graphical receipt preview reads the original saved file rather than recalcul
 
 Run Maven → Lifecycle → test in IntelliJ, or run `mvn test` from the project root if Maven is installed.
 
-Latest recorded test result: **63 passed, 0 failures, 0 errors, 0 skipped** (December 4, 2026).
+Original Capstone 2 test result: **63 passed, 0 failures, 0 errors, 0 skipped** (December 4, 2026).
 
 | Area                           | Tests  |
 | ------------------------------ | -----: |
@@ -99,6 +99,56 @@ File tests use JUnit temporary directories instead of the actual receipt folder.
 - [Application flowchart](docs/diagrams/application_flowchart.svg)
 - [Checkout sequence diagram](docs/diagrams/sequence_diagram.svg)
 - [Use case diagram](docs/diagrams/use_case_diagram.svg)
+
+## Girar Market Integration
+
+After completing Capstone 2, I connected Girar POS with my Capstone 3 e commerce project.
+
+The desktop register now includes an Online Orders section where authorized administrators can retrieve customer orders from Girar Market.
+
+### Online Order Features
+
+- Secure administrator sign in
+- Automatic order refresh every 15 seconds while the dashboard is active
+- Order status filters and status counts
+- Customer and pickup information
+- Separate grocery and restaurant item groups
+- Customized meal preparation details
+- Order totals and status information
+- Confirmation before changing order status
+- Connection error handling and recovery
+
+Orders progress through NEW, ACCEPTED, PREPARING, READY and COMPLETED.
+
+The original register and receipt history remain available independently of the online order dashboard.
+
+### Running Online Orders
+
+Start the Girar Market backend before opening Online Orders.
+
+The default API address is http://127.0.0.1:8080.
+
+To configure a different API address, set the GIRAR_MARKET_API_URL environment variable before starting the desktop application.
+
+Sign in with an authorized administrator account. The API client keeps the authentication token in memory.
+
+### Additional Technologies
+
+Java HttpClient, Jackson JSON processing, REST APIs and JavaFX background tasks.
+
+### Integrated Test Results
+
+The integrated POS passed 101 automated tests with no failures, errors or skipped tests on December 30, 2026.
+
+The tests include the original restaurant business rules and additional API client, configuration, order status and customization tests.
+
+The original technical diagrams describe the standalone Capstone 2 register.
+
+### Related Projects
+
+- [Girar Market API](https://github.com/nebiyumekonnen10/girar_market)
+- [Girar Market Storefront](https://github.com/nebiyumekonnen10/girar_market_client)
+- [Integration Guide](https://github.com/nebiyumekonnen10/girar_market/blob/main/docs/integration_guide.md)
 
 ## Academic project
 
